@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia';
+import { csrfFetch } from '@/lib/csrf';
 
 export interface TResetPassword {
     id?: number;
@@ -25,7 +26,7 @@ export const useTResetPasswordStore = defineStore('tresetpassword', {
         async fetchPageData(page = 0, size = 5) {
             this.loading = true;
             try {
-                const res = await fetch(`${base_url}?page=${page}&size=${size}`);
+                const res = await csrfFetch(`${base_url}?page=${page}&size=${size}`);
                 let json = await res.json();
                 this.pagedata = json.data.content;
                 this.pagination = {
@@ -45,7 +46,7 @@ export const useTResetPasswordStore = defineStore('tresetpassword', {
 
 
             try {
-                await fetch(url, {
+                await csrfFetch(url, {
                     method: method,
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -63,7 +64,7 @@ export const useTResetPasswordStore = defineStore('tresetpassword', {
         async deleteData(id: number) {
             this.loading = true;
             try {
-                await fetch(`${base_url}/${id}`, { method: 'DELETE' });
+                await csrfFetch(`${base_url}/${id}`, { method: 'DELETE' });
                 await this.fetchPageData(this.pagination.number, this.pagination.size);
             } finally {
                 this.loading = false;

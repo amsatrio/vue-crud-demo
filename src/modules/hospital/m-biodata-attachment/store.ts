@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia';
+import { csrfFetch } from '@/lib/csrf';
 
 export interface MBiodataAttachment {
     id?: number;
@@ -27,7 +28,7 @@ export const useMBiodataAttachmentStore = defineStore('mbiodataattachment', {
         async fetchPageData(page = 0, size = 5) {
             this.loading = true;
             try {
-                const res = await fetch(`${base_url}?page=${page}&size=${size}`);
+                const res = await csrfFetch(`${base_url}?page=${page}&size=${size}`);
                 let json = await res.json();
                 this.pagedata = json.data.content;
                 this.pagination = {
@@ -54,7 +55,7 @@ export const useMBiodataAttachmentStore = defineStore('mbiodataattachment', {
             if (this.data.fileSize) formData.append('fileSize', String(this.data.fileSize));
             if (this.data.file) formData.append('file', this.data.file);
             try {
-                await fetch(url, {
+                await csrfFetch(url, {
                     method: method,
                     body: formData,
                 });
@@ -66,7 +67,7 @@ export const useMBiodataAttachmentStore = defineStore('mbiodataattachment', {
         async deleteData(id: number) {
             this.loading = true;
             try {
-                await fetch(`${base_url}/${id}`, { method: 'DELETE' });
+                await csrfFetch(`${base_url}/${id}`, { method: 'DELETE' });
                 await this.fetchPageData(this.pagination.number, this.pagination.size);
             } finally {
                 this.loading = false;

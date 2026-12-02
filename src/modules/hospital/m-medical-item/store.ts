@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia';
+import { csrfFetch } from '@/lib/csrf';
 
 export interface MMedicalItem {
     id?: number;
@@ -37,7 +38,7 @@ export const useMMedicalItemStore = defineStore('mmedicalitem', {
         async fetchPageData(page = 0, size = 5) {
             this.loading = true;
             try {
-                const res = await fetch(`${base_url}?page=${page}&size=${size}`);
+                const res = await csrfFetch(`${base_url}?page=${page}&size=${size}`);
                 let json = await res.json();
                 this.pagedata = json.data.content;
                 this.pagination = {
@@ -74,7 +75,7 @@ export const useMMedicalItemStore = defineStore('mmedicalitem', {
             if (this.data.image) formData.append('image', this.data.image);
             if (this.data.imagePath) formData.append('imagePath', this.data.imagePath);
             try {
-                await fetch(url, {
+                await csrfFetch(url, {
                     method: method,
                     body: formData,
                 });
@@ -86,7 +87,7 @@ export const useMMedicalItemStore = defineStore('mmedicalitem', {
         async deleteData(id: number) {
             this.loading = true;
             try {
-                await fetch(`${base_url}/${id}`, { method: 'DELETE' });
+                await csrfFetch(`${base_url}/${id}`, { method: 'DELETE' });
                 await this.fetchPageData(this.pagination.number, this.pagination.size);
             } finally {
                 this.loading = false;
